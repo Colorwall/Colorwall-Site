@@ -57,7 +57,7 @@ export const BLOG_POSTS: BlogPost[] = [
         h1: "What is ColorWall? Direct3D 11 Performance, ArchiveWalls & What's Next",
         subtitle: "Built in Rust and Direct3D 11 (~100MB RAM, 2-3% GPU), always free to download, with cross-sync, desktop widgets, will commercially support Mac/Android(Partially free) but Linux port will be open source and free, and a community Minecraft server on the way.",
         quickAnswer:
-            "ColorWall is a Windows desktop customization engine built in Rust and Direct3D 11 by Laxenta LLC. It runs live 4K/8K wallpapers, standalone desktop widgets, and taskbar blur at around 100MB RAM and 2-3% GPU/video decode usage, and is expanding with the ArchiveWalls extension, Mac and Android sister apps, researcher tools, and a community Minecraft server.",
+            "ColorWall is a Windows desktop customization engine built in Rust and Direct3D 11 by Laxenta LLC. It runs live 4K/8K wallpapers, custom .colorwall scenes(temproarily supports WE scenes while we set ours up) standalone desktop widgets, and taskbar blur at around 100MB RAM and 2-3% GPU/video decode usage, and is expanding with the ArchiveWalls extension, Mac and Android sister apps, researcher tools, and a community Minecraft server.",
         publishedAt: "2026-11-29",
         updatedAt: "2026-11-29",
         heroImage: {
