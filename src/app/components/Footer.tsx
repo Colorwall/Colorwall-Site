@@ -49,7 +49,8 @@ export const Footer = ({ theme }: { theme: "dark" | "light" }) => {
                             title: "Product", links: [
                                 // { name: "Features", href: "/#features" },
                                 { name: "Download", href: "/download" },
-                                { name: "Changelog", href: "/changelog" }
+                                { name: "Changelog", href: "/changelog" },
+                                { name: "Alternatives & Guides", href: "/blog" }
                             ]
                         },
                         {
