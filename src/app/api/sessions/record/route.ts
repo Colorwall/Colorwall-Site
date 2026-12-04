@@ -11,7 +11,7 @@ export async function POST(req: Request) {
         const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
         const ipHash = crypto.createHash("sha256").update(ip).digest("hex").slice(0, 16);
 
-        const allowed = await checkRateLimit(`rl:sessions:rec:${ipHash}`, 90, 60);
+        const allowed = await checkRateLimit(`rl:sessions:rec:${ipHash}`, 90, 60, true);
         if (!allowed) {
             return NextResponse.json({ success: false, error: "Rate limited" }, { status: 429 });
         }

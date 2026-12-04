@@ -144,17 +144,32 @@ export function SessionRecorder() {
             };
         };
 
-        if ("requestIdleCallback" in window) {
-            const idleId = window.requestIdleCallback(startRecording, { timeout: 2000 });
-            return () => {
-                window.cancelIdleCallback(idleId);
-                cleanupListeners?.();
-            };
+        let idleHandle: number | undefined;
+        let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+
+        const scheduleWhenIdle = () => {
+            if ("requestIdleCallback" in window) {
+                idleHandle = window.requestIdleCallback(startRecording, { timeout: 2500 });
+            } else {
+                timeoutHandle = setTimeout(startRecording, 600);
+            }
+        };
+
+        // never touch the main thread until window load completes
+        if (document.readyState === "complete") {
+            scheduleWhenIdle();
+        } else {
+            window.addEventListener("load", scheduleWhenIdle, { once: true });
         }
 
-        const timer = setTimeout(startRecording, 500);
         return () => {
-            clearTimeout(timer);
+            window.removeEventListener("load", scheduleWhenIdle);
+            if (idleHandle !== undefined && "cancelIdleCallback" in window) {
+                window.cancelIdleCallback(idleHandle);
+            }
+            if (timeoutHandle !== undefined) {
+                clearTimeout(timeoutHandle);
+            }
             cleanupListeners?.();
         };
     }, []);
