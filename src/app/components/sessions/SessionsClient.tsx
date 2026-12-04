@@ -76,6 +76,7 @@ export function SessionsClient() {
 
     const rafRef = useRef<number | null>(null);
     const lastFrameRef = useRef<number>(0);
+    const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
     const fetchSessions = async () => {
         if (!isAuthorized) return;
@@ -186,6 +187,21 @@ export function SessionsClient() {
         const allClicks = timeline.filter((pt) => pt.type === "c");
         return { cursorX, cursorY, route, scrollPct, clicks, trail: trail.slice(-45), allClicks };
     }, [timeline, playheadMs, detail?.routes]);
+
+    // sync real same-origin iframe scroll position with recorded scroll depth
+    const syncIframeScroll = () => {
+        const win = iframeRef.current?.contentWindow;
+        const doc = iframeRef.current?.contentDocument;
+        if (!win || !doc) return;
+        const maxScroll = Math.max(doc.documentElement.scrollHeight - win.innerHeight, 0);
+        const targetY = Math.round((replayState.scrollPct / 1000) * maxScroll);
+        win.scrollTo({ top: targetY, behavior: "auto" });
+    };
+
+    useEffect(() => {
+        syncIframeScroll();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [replayState.scrollPct, replayState.route]);
 
     const borderColor = isDark ? "border-white/10" : "border-black/10";
     const mutedText = isDark ? "text-white/50" : "text-slate-500";
@@ -405,7 +421,9 @@ export function SessionsClient() {
                         ) : (
                             <>
                                 <iframe
+                                    ref={iframeRef}
                                     src={replayState.route}
+                                    onLoad={syncIframeScroll}
                                     title="Session route preview"
                                     className="w-full h-full border-0 pointer-events-none opacity-85"
                                 />
