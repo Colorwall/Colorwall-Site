@@ -36,35 +36,38 @@ export function SessionRecorder() {
     const lastMoveRef = useRef<number>(0);
     const lastScrollRef = useRef<number>(0);
     const sessionIdRef = useRef<string>("");
+    const startedRef = useRef(false);
     const flushFnRef = useRef<((useBeacon: boolean) => void) | null>(null);
-
-    useEffect(() => {
-        pathnameRef.current = pathname;
-        if (!sessionIdRef.current) return;
-
-        // flush buffered events before pausing when entering /sessions replay viewer
-        if (pathname.startsWith("/sessions")) {
-            flushFnRef.current?.(true);
-            return;
-        }
-
-        const now = performance.now();
-        const dt = lastTsRef.current ? Math.round(now - lastTsRef.current) : 0;
-        lastTsRef.current = now;
-        bufferRef.current.push([dt, 500, 0, "n", pathname]);
-    }, [pathname]);
+    const cleanupRef = useRef<(() => void) | null>(null);
 
     useEffect(() => {
         if (typeof window === "undefined") return;
         // never record inside /sessions replay preview iframes
         if (window.self !== window.top) return;
 
-        let cleanupListeners: (() => void) | undefined;
+        pathnameRef.current = pathname;
 
+        // flush buffered events when entering /sessions replay viewer
+        if (pathname.startsWith("/sessions")) {
+            flushFnRef.current?.(true);
+            return;
+        }
+
+        // if recorder already booted, log route navigation event
+        if (startedRef.current) {
+            const now = performance.now();
+            const dt = lastTsRef.current ? Math.round(now - lastTsRef.current) : 0;
+            lastTsRef.current = now;
+            bufferRef.current.push([dt, 500, 0, "n", pathname]);
+            return;
+        }
+
+        // boot recorder after window load + idle (even if user initially landed on /sessions and navigated out)
         const startRecording = () => {
-            if (window.self !== window.top) return;
-            if (window.location.pathname.startsWith("/sessions")) return;
+            if (startedRef.current || window.self !== window.top) return;
+            if (pathnameRef.current.startsWith("/sessions")) return;
 
+            startedRef.current = true;
             sessionIdRef.current = getOrCreateSessionId();
             lastTsRef.current = performance.now();
 
@@ -99,8 +102,6 @@ export function SessionRecorder() {
             };
 
             flushFnRef.current = flushBeacon;
-
-            // record initial route entry
             pushEvent(500, 0, "n");
 
             const onMouseMove = (e: MouseEvent) => {
@@ -152,7 +153,7 @@ export function SessionRecorder() {
                 }
             }, 8000);
 
-            cleanupListeners = () => {
+            cleanupRef.current = () => {
                 clearInterval(periodicTimer);
                 window.removeEventListener("mousemove", onMouseMove);
                 window.removeEventListener("click", onClick);
@@ -161,6 +162,7 @@ export function SessionRecorder() {
                 window.removeEventListener("pagehide", onPageHide);
                 flushBeacon(true);
                 flushFnRef.current = null;
+                startedRef.current = false;
             };
         };
 
@@ -175,7 +177,6 @@ export function SessionRecorder() {
             }
         };
 
-        // never touch the main thread until window load completes
         if (document.readyState === "complete") {
             scheduleWhenIdle();
         } else {
@@ -190,7 +191,12 @@ export function SessionRecorder() {
             if (timeoutHandle !== undefined) {
                 clearTimeout(timeoutHandle);
             }
-            cleanupListeners?.();
+        };
+    }, [pathname]);
+
+    useEffect(() => {
+        return () => {
+            cleanupRef.current?.();
         };
     }, []);
 
