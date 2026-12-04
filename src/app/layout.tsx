@@ -11,6 +11,7 @@ import { GlobalAmbientPlayer } from "@/app/components/GlobalAmbientPlayer";
 import { AmbientProvider } from "@/app/contexts/AmbientContext";
 import { AtmosphericSky } from "@/app/components/landing/updated/AtmosphericSky";
 import { GlobalLoadingCurtain } from "@/app/components/GlobalLoadingCurtain";
+import { SessionRecorder } from "@/app/components/SessionRecorder";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -224,18 +225,6 @@ export default function RootLayout({
             `,
           }}
         />
-        {/* Microsoft Clarity */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function(c,l,a,r,i,t,y){
-                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-              })(window, document, "clarity", "script", "wkxbv9d87m");
-            `,
-          }}
-        />
         {/* completely eliminate native chrome, safari, edge, and firefox scrollbars */}
         <style
           dangerouslySetInnerHTML={{
@@ -268,6 +257,7 @@ export default function RootLayout({
       >
         <ThemeProvider>
           <AuthProvider>
+          <SessionRecorder />
           <GlobalLoadingCurtain />
           <AmbientProvider>
             {/* page wide global atmospheric sky background with stars, celestial bodies, and floating clouds */}
