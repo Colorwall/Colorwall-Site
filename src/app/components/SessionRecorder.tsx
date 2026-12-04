@@ -5,15 +5,22 @@ import { usePathname } from "next/navigation";
 import type { QuantizedEvent, SessionEventType } from "@/lib/sessions";
 
 const SESSION_KEY = "cw_rec_sid";
+const SESSION_RESUME_MS = 2 * 60 * 60 * 1000; // reuse same recording if reopened within 2 hours
 const SAMPLE_INTERVAL_MS = 60; // ~16hz quantized mouse sampling
 const SCROLL_INTERVAL_MS = 140;
 
 function getOrCreateSessionId(): string {
     try {
-        const existing = sessionStorage.getItem(SESSION_KEY);
-        if (existing) return existing;
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw) as { id?: string; ts?: number };
+            if (parsed.id && parsed.ts && Date.now() - parsed.ts < SESSION_RESUME_MS) {
+                localStorage.setItem(SESSION_KEY, JSON.stringify({ id: parsed.id, ts: Date.now() }));
+                return parsed.id;
+            }
+        }
         const fresh = `cw_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
-        sessionStorage.setItem(SESSION_KEY, fresh);
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ id: fresh, ts: Date.now() }));
         return fresh;
     } catch {
         return `cw_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
