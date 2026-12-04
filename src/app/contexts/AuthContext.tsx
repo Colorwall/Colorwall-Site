@@ -44,7 +44,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // run immediately on auth-gated routes, defer via requestIdleCallback on public pages
     useEffect(() => {
         const path = typeof window !== "undefined" ? window.location.pathname : "/";
-        const isAuthRoute = path.startsWith("/creators") || path.startsWith("/login");
+        const isAuthRoute = path.startsWith("/creators") || path.startsWith("/login") || path.startsWith("/sessions");
 
         if (isAuthRoute) {
             refresh();

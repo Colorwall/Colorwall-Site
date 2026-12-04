@@ -3,6 +3,8 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useTheme } from "@/app/contexts/ThemeContext";
+import { useAuth } from "@/app/contexts/AuthContext";
+import { LoginWall } from "@/app/components/auth/LoginWall";
 import {
     Play,
     Pause,
@@ -15,6 +17,7 @@ import {
     ArrowLeft,
     Sun,
     Moon,
+    ShieldAlert,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SessionDetail, SessionSummary, QuantizedEvent } from "@/lib/sessions";
@@ -48,10 +51,17 @@ interface TimelinePoint {
     route: string;
 }
 
-// full-screen dedicated clarity-style session dashboard without site sky chrome or boxed margins
+const ALLOWED_SESSION_EMAILS = new Set([
+    "gk5598507@gmail.com",
+    "cooleissad@gmail.com",
+]);
+
+// full-screen dedicated clarity-style session dashboard gated to allowlisted moderator gmails
 export function SessionsClient() {
     const { theme, toggleTheme } = useTheme();
+    const { user, loading: authLoading } = useAuth();
     const isDark = theme === "dark";
+    const isAuthorized = !!(user && ALLOWED_SESSION_EMAILS.has(user.email.toLowerCase()));
 
     const [sessions, setSessions] = useState<SessionSummary[]>([]);
     const [loadingList, setLoadingList] = useState(true);
@@ -68,6 +78,7 @@ export function SessionsClient() {
     const lastFrameRef = useRef<number>(0);
 
     const fetchSessions = async () => {
+        if (!isAuthorized) return;
         setLoadingList(true);
         try {
             const res = await fetch("/api/sessions");
@@ -86,12 +97,14 @@ export function SessionsClient() {
     };
 
     useEffect(() => {
-        fetchSessions();
+        if (isAuthorized) {
+            fetchSessions();
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [isAuthorized]);
 
     useEffect(() => {
-        if (!selectedId) return;
+        if (!selectedId || !isAuthorized) return;
         setLoadingDetail(true);
         setIsPlaying(false);
         setPlayheadMs(0);
@@ -178,6 +191,38 @@ export function SessionsClient() {
     const mutedText = isDark ? "text-white/50" : "text-slate-500";
     const surfaceBg = isDark ? "bg-[#090a10] text-white" : "bg-[#f4f6fa] text-slate-900";
     const panelBg = isDark ? "bg-[#0d0f18]" : "bg-white";
+
+    if (!user) {
+        return (
+            <LoginWall
+                returnTo="/sessions"
+                title="Sign in to ColorWall"
+                subtitle="Authorized account required to view session replays."
+                isLoading={authLoading}
+            />
+        );
+    }
+
+    if (!isAuthorized) {
+        return (
+            <div className={cn("min-h-screen bg-transparent flex items-center justify-center px-6", isDark ? "text-white" : "text-black")}>
+                <div className="max-w-md text-center space-y-4">
+                    <ShieldAlert className="w-8 h-8 text-rose-400 mx-auto" />
+                    <h1 className="font-outfit text-3xl font-[200]">Access denied</h1>
+                    <p className={cn("text-sm", mutedText)}>
+                        {user.email} is not authorized to view session recordings.
+                    </p>
+                    <Link
+                        href="/"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#00a4ff] text-white text-xs font-medium"
+                    >
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        <span>Back to Home</span>
+                    </Link>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className={cn("fixed inset-0 z-[120] flex flex-col font-sans", surfaceBg)}>

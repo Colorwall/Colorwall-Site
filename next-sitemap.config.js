@@ -8,10 +8,11 @@ module.exports = {
       {
         userAgent: '*',
         allow: '/',
+        disallow: ['/sessions', '/api/'],
       },
     ],
   },
-  exclude: ['/api/*', '/server-sitemap.xml'],
+  exclude: ['/api/*', '/sessions', '/sessions/*', '/login', '/server-sitemap.xml'],
   changefreq: 'daily',
   priority: 0.7,
   // boost wallpapers page priority for seo

@@ -222,6 +222,16 @@ const nextConfig: NextConfig = {
             value: 'Content-Type, Authorization'
           }
         ],
+      },
+      // block search engine indexing on private session replay dashboard
+      {
+        source: '/sessions/:path*',
+        headers: [
+          {
+            key: 'X-Robots-Tag',
+            value: 'noindex, nofollow, noarchive'
+          }
+        ],
       }
     ];
   },

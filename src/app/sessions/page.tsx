@@ -1,11 +1,21 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { SessionsClient } from "@/app/components/sessions/SessionsClient";
 
 export const metadata: Metadata = {
     title: "Sessions",
-    description: "First-party ColorWall session replay and interaction telemetry.",
+    description: "Private ColorWall session replay telemetry.",
+    robots: {
+        index: false,
+        follow: false,
+        nocache: true,
+    },
 };
 
 export default function SessionsPage() {
-    return <SessionsClient />;
+    return (
+        <Suspense fallback={null}>
+            <SessionsClient />
+        </Suspense>
+    );
 }
