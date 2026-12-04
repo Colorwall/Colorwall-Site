@@ -43,6 +43,26 @@ function formatTime(iso: string): string {
     }
 }
 
+const regionFormatter =
+    typeof Intl !== "undefined" ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
+
+function formatCountry(code?: string): string {
+    if (!code || code === "LOCAL") return "Local";
+    try {
+        return regionFormatter?.of(code.toUpperCase()) || code;
+    } catch {
+        return code;
+    }
+}
+
+function formatEntryExit(routes?: string[]): string {
+    if (!routes || routes.length === 0) return "/";
+    const entry = routes[0];
+    const exit = routes[routes.length - 1];
+    if (routes.length === 1 || entry === exit) return entry;
+    return `${entry} -> ${exit}`;
+}
+
 interface TimelinePoint {
     t: number;
     x: number;
@@ -318,18 +338,18 @@ export function SessionsClient() {
                                         )}
                                     >
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#00a4ff]">
-                                                <Globe className="w-3 h-3" />
-                                                {s.country || "LOCAL"}
+                                            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#00a4ff] truncate">
+                                                <Globe className="w-3 h-3 shrink-0" />
+                                                <span className="truncate">{formatCountry(s.country)}</span>
                                             </span>
-                                            <span className={cn("font-mono text-[10px]", mutedText)}>
+                                            <span className={cn("font-mono text-[10px] shrink-0", mutedText)}>
                                                 {formatTime(s.lastSeenAt)}
                                             </span>
                                         </div>
 
                                         <div className="flex items-center justify-between gap-2 text-xs">
                                             <span className="font-mono truncate">
-                                                {s.routes?.join(" -> ") || "/"}
+                                                {formatEntryExit(s.routes)}
                                             </span>
                                             <span className={cn("inline-flex items-center gap-1 font-mono text-[10px] shrink-0", mutedText)}>
                                                 <Clock className="w-3 h-3" />
