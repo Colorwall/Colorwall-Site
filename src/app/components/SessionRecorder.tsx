@@ -27,7 +27,7 @@ function getOrCreateSessionId(): string {
     }
 }
 
-// lightweight first-party quantized session tracker deferred until browser idle
+// lightweight first-party quantized session tracker bundled over http (no websockets, skips iframes)
 export function SessionRecorder() {
     const pathname = usePathname() || "/";
     const pathnameRef = useRef(pathname);
@@ -36,10 +36,17 @@ export function SessionRecorder() {
     const lastMoveRef = useRef<number>(0);
     const lastScrollRef = useRef<number>(0);
     const sessionIdRef = useRef<string>("");
+    const flushFnRef = useRef<((useBeacon: boolean) => void) | null>(null);
 
     useEffect(() => {
         pathnameRef.current = pathname;
-        if (!sessionIdRef.current || pathname.startsWith("/sessions")) return;
+        if (!sessionIdRef.current) return;
+
+        // flush buffered events before pausing when entering /sessions replay viewer
+        if (pathname.startsWith("/sessions")) {
+            flushFnRef.current?.(true);
+            return;
+        }
 
         const now = performance.now();
         const dt = lastTsRef.current ? Math.round(now - lastTsRef.current) : 0;
@@ -49,10 +56,13 @@ export function SessionRecorder() {
 
     useEffect(() => {
         if (typeof window === "undefined") return;
+        // never record inside /sessions replay preview iframes
+        if (window.self !== window.top) return;
 
         let cleanupListeners: (() => void) | undefined;
 
         const startRecording = () => {
+            if (window.self !== window.top) return;
             if (window.location.pathname.startsWith("/sessions")) return;
 
             sessionIdRef.current = getOrCreateSessionId();
@@ -87,6 +97,8 @@ export function SessionRecorder() {
                     }).catch(() => {});
                 }
             };
+
+            flushFnRef.current = flushBeacon;
 
             // record initial route entry
             pushEvent(500, 0, "n");
@@ -135,10 +147,10 @@ export function SessionRecorder() {
             window.addEventListener("pagehide", onPageHide);
 
             const periodicTimer = setInterval(() => {
-                if (bufferRef.current.length >= 10) {
+                if (bufferRef.current.length > 0) {
                     flushBeacon(false);
                 }
-            }, 10000);
+            }, 8000);
 
             cleanupListeners = () => {
                 clearInterval(periodicTimer);
@@ -148,6 +160,7 @@ export function SessionRecorder() {
                 document.removeEventListener("visibilitychange", onVisibilityChange);
                 window.removeEventListener("pagehide", onPageHide);
                 flushBeacon(true);
+                flushFnRef.current = null;
             };
         };
 
