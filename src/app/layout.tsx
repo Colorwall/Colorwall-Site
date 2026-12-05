@@ -225,6 +225,35 @@ export default function RootLayout({
             `,
           }}
         />
+        {/* deferred microsoft clarity loader running after page load and idle so initial render stays unaffected */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function(){
+                function bootClarity(){
+                  if (window.location.pathname.indexOf('/sessions') === 0) return;
+                  (function(c,l,a,r,i,t,y){
+                    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+                  })(window, document, "clarity", "script", "wkxbv9d87m");
+                }
+                function scheduleClarity(){
+                  if ('requestIdleCallback' in window) {
+                    window.requestIdleCallback(bootClarity, { timeout: 3000 });
+                  } else {
+                    setTimeout(bootClarity, 800);
+                  }
+                }
+                if (document.readyState === 'complete') {
+                  scheduleClarity();
+                } else {
+                  window.addEventListener('load', scheduleClarity, { once: true });
+                }
+              })();
+            `,
+          }}
+        />
         {/* completely eliminate native chrome, safari, edge, and firefox scrollbars */}
         <style
           dangerouslySetInnerHTML={{
