@@ -27,21 +27,17 @@ export function HeroTypewriter() {
             <AnimatePresence mode="wait">
                 <motion.div
                     key={index}
-                    initial={{ y: 15, opacity: 0, filter: "blur(4px)" }}
-                    animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-                    exit={{ y: -15, opacity: 0, filter: "blur(4px)" }}
-                    transition={{ duration: 0.4, ease: "easeOut" }}
-                    className="absolute text-left w-full flex items-center gap-2"
+                    initial={{ y: 12, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: -12, opacity: 0 }}
+                    transition={{ duration: 0.35, ease: "easeOut" }}
+                    className="absolute text-left w-full flex items-center gap-2 will-change-transform"
                 >
                     <span className="text-cyan-400 font-mono text-sm sm:text-base">›</span>
-                    <motion.span
-                        initial={{ backgroundPosition: "200% center" }}
-                        animate={{ backgroundPosition: "-200% center" }}
-                        transition={{ repeat: Infinity, duration: 3.5, ease: "linear" }}
+                    <span
                         className="inline-block font-sans font-medium text-white/90"
                         style={{
-                            backgroundImage: "linear-gradient(110deg, rgba(255,255,255,0.9) 35%, #38bdf8 50%, rgba(255,255,255,0.9) 65%)",
-                            backgroundSize: "200% auto",
+                            backgroundImage: "linear-gradient(110deg, rgba(255,255,255,0.92) 20%, #38bdf8 55%, rgba(255,255,255,0.92) 90%)",
                             WebkitBackgroundClip: "text",
                             WebkitTextFillColor: "transparent",
                             backgroundClip: "text",
@@ -49,7 +45,7 @@ export function HeroTypewriter() {
                         }}
                     >
                         {WORDS[index]}
-                    </motion.span>
+                    </span>
                 </motion.div>
             </AnimatePresence>
         </div>

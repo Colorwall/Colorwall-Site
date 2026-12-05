@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "@/app/contexts/ThemeContext";
 import { useAuth } from "@/app/contexts/AuthContext";
@@ -304,7 +305,14 @@ export const Navbar = () => {
                         href="/"
                         className="hidden sm:flex group items-center gap-2.5 opacity-95 hover:opacity-100 transition-opacity shrink-0"
                     >
-                        <img src="/colorwall.png" alt="ColorWall logo" className="h-6 md:h-7 object-contain" />
+                        <Image
+                            src="/colorwall.png"
+                            alt="ColorWall logo"
+                            width={28}
+                            height={28}
+                            className="h-6 md:h-7 w-auto object-contain"
+                            priority
+                        />
                         <span className="hidden lg:inline font-outfit text-[15px] font-medium tracking-tight">
                             ColorWall
                         </span>

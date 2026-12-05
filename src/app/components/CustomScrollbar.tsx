@@ -10,74 +10,114 @@ export function CustomScrollbar() {
   const isDark = theme === "dark";
 
   const trackRef = useRef<HTMLDivElement>(null);
-  const [thumbHeight, setThumbHeight] = useState(60);
-  const [thumbTop, setThumbTop] = useState(0);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const thumbRef = useRef<HTMLDivElement>(null);
+  const progressTextRef = useRef<HTMLSpanElement>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
+  const isVisibleRef = useRef(false);
   const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const rafIdRef = useRef<number | null>(null);
   const dragStartYRef = useRef(0);
   const dragStartScrollRef = useRef(0);
+  // cache layout metrics from resizeobserver so scroll ticks never trigger forced reflows
+  const metricsRef = useRef({
+    docHeight: 0,
+    winHeight: 0,
+    trackHeight: 0,
+    thumbHeight: 60,
+  });
 
   // awaken scrollbar visibility and schedule fade out timer when scrolling ceases
   const wakeScrollbar = useCallback(() => {
-    setIsVisible(true);
+    if (!isVisibleRef.current) {
+      isVisibleRef.current = true;
+      setIsVisible(true);
+    }
     if (hideTimeoutRef.current) {
       clearTimeout(hideTimeoutRef.current);
     }
     hideTimeoutRef.current = setTimeout(() => {
+      isVisibleRef.current = false;
       setIsVisible(false);
     }, 1800);
   }, []);
 
-  // update thumb geometry and normalized scroll progression
-  const updateScroll = useCallback(() => {
-    if (!trackRef.current) return;
+  // apply cached geometry and scroll position directly to dom nodes without react rerenders
+  const paintThumb = useCallback(() => {
+    rafIdRef.current = null;
+    const thumbEl = thumbRef.current;
+    if (!thumbEl) return;
 
-    const scrollY = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight;
-    const winHeight = window.innerHeight;
+    const { docHeight, winHeight, trackHeight, thumbHeight } = metricsRef.current;
     const maxScroll = docHeight - winHeight;
+    if (maxScroll <= 0 || trackHeight <= 0) return;
 
-    if (maxScroll <= 0) return;
+    const availableTrack = trackHeight - thumbHeight;
+    const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    const thumbTop = progress * availableTrack;
 
-    const trackHeight = trackRef.current.clientHeight;
-    // dynamically size thumb relative to viewport ratio clamped within ergonomic bounds
-    const computedThumbHeight = Math.max(
-      40,
-      Math.min(trackHeight * 0.4, (winHeight / docHeight) * trackHeight)
-    );
-    setThumbHeight(computedThumbHeight);
+    thumbEl.style.height = `${thumbHeight}px`;
+    thumbEl.style.transform = `translate3d(0, ${thumbTop}px, 0)`;
 
-    const availableTrack = trackHeight - computedThumbHeight;
-    const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
-    setScrollProgress(Math.round(progress * 100));
-    setThumbTop(progress * availableTrack);
+    if (progressTextRef.current) {
+      progressTextRef.current.textContent = `${Math.round(progress * 100)}%`;
+    }
   }, []);
 
-  // listen to window scroll and resize events
+  // refresh cached layout dimensions only when viewport, document, or track size changes
+  const measureMetrics = useCallback(() => {
+    if (!trackRef.current) return;
+    const docHeight = document.documentElement.scrollHeight;
+    const winHeight = window.innerHeight;
+    const trackHeight = trackRef.current.clientHeight;
+    const computedThumbHeight =
+      docHeight > 0
+        ? Math.max(40, Math.min(trackHeight * 0.4, (winHeight / docHeight) * trackHeight))
+        : 60;
+
+    metricsRef.current = {
+      docHeight,
+      winHeight,
+      trackHeight,
+      thumbHeight: computedThumbHeight,
+    };
+
+    if (rafIdRef.current === null) {
+      rafIdRef.current = window.requestAnimationFrame(paintThumb);
+    }
+  }, [paintThumb]);
+
+  // listen to window scroll via raf and observe layout size changes without scroll-time reflows
   useEffect(() => {
     const handleScroll = () => {
       wakeScrollbar();
-      updateScroll();
+      if (rafIdRef.current === null) {
+        rafIdRef.current = window.requestAnimationFrame(paintThumb);
+      }
     };
 
-    const handleResize = () => {
-      updateScroll();
-    };
+    const resizeObserver = new ResizeObserver(() => {
+      measureMetrics();
+    });
+    resizeObserver.observe(document.documentElement);
+    if (trackRef.current) {
+      resizeObserver.observe(trackRef.current);
+    }
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleResize, { passive: true });
-    updateScroll();
+    window.addEventListener("resize", measureMetrics, { passive: true });
+    measureMetrics();
 
     return () => {
+      resizeObserver.disconnect();
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("resize", measureMetrics);
+      if (rafIdRef.current !== null) window.cancelAnimationFrame(rafIdRef.current);
       if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
     };
-  }, [wakeScrollbar, updateScroll]);
+  }, [wakeScrollbar, paintThumb, measureMetrics]);
 
   // handle direct track clicks to jump smoothly to targeted position
   const handleTrackClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -86,9 +126,7 @@ export function CustomScrollbar() {
     const clickY = e.clientY - rect.top;
     const trackHeight = rect.height;
     const targetRatio = Math.max(0, Math.min(1, clickY / trackHeight));
-    const docHeight = document.documentElement.scrollHeight;
-    const winHeight = window.innerHeight;
-    const maxScroll = docHeight - winHeight;
+    const maxScroll = metricsRef.current.docHeight - metricsRef.current.winHeight;
 
     window.scrollTo({
       top: targetRatio * maxScroll,
@@ -107,14 +145,11 @@ export function CustomScrollbar() {
     dragStartScrollRef.current = window.scrollY;
 
     const handlePointerMove = (moveEvent: PointerEvent) => {
-      if (!trackRef.current) return;
-      const trackHeight = trackRef.current.clientHeight;
+      const { docHeight, winHeight, trackHeight, thumbHeight } = metricsRef.current;
       const availableTrack = trackHeight - thumbHeight;
       if (availableTrack <= 0) return;
 
       const deltaY = moveEvent.clientY - dragStartYRef.current;
-      const docHeight = document.documentElement.scrollHeight;
-      const winHeight = window.innerHeight;
       const maxScroll = docHeight - winHeight;
 
       const scrollDelta = (deltaY / availableTrack) * maxScroll;
@@ -166,13 +201,14 @@ export function CustomScrollbar() {
 
         {/* custom floating scroll thumb with lusion inspired glow and expansion */}
         <div
+          ref={thumbRef}
           onPointerDown={handleThumbPointerDown}
           style={{
-            height: `${thumbHeight}px`,
-            transform: `translate3d(0, ${thumbTop}px, 0)`,
+            height: `${metricsRef.current.thumbHeight}px`,
+            transform: "translate3d(0, 0px, 0)",
           }}
           className={cn(
-            "absolute top-0 rounded-full cursor-grab active:cursor-grabbing transition-all duration-150 ease-out will-change-transform flex items-center justify-center",
+            "absolute top-0 rounded-full cursor-grab active:cursor-grabbing transition-[width,opacity,box-shadow] duration-150 ease-out will-change-transform flex items-center justify-center",
             isHovered || isDragging
               ? "w-[8px] sm:w-[9px] shadow-[0_0_16px_rgba(112,214,255,0.7)]"
               : "w-[4px] sm:w-[5px] shadow-[0_0_8px_rgba(255,255,255,0.25)]",
@@ -183,18 +219,17 @@ export function CustomScrollbar() {
           )}
         >
           {/* floating percentage readout pill shown on hover or drag */}
-          {(isHovered || isDragging) && (
-            <div
-              className={cn(
-                "absolute right-full mr-3.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium tracking-wider shadow-lg pointer-events-none whitespace-nowrap transition-opacity duration-200",
-                isDark
-                  ? "bg-[#1b1f48]/90 text-white border border-white/20 backdrop-blur-md"
-                  : "bg-white/95 text-[#13163a] border border-black/10 backdrop-blur-md"
-              )}
-            >
-              {scrollProgress}%
-            </div>
-          )}
+          <div
+            className={cn(
+              "absolute right-full mr-3.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium tracking-wider shadow-lg pointer-events-none whitespace-nowrap transition-opacity duration-200",
+              isHovered || isDragging ? "opacity-100" : "opacity-0",
+              isDark
+                ? "bg-[#1b1f48]/90 text-white border border-white/20 backdrop-blur-md"
+                : "bg-white/95 text-[#13163a] border border-black/10 backdrop-blur-md"
+            )}
+          >
+            <span ref={progressTextRef}>0%</span>
+          </div>
         </div>
       </div>
     </div>

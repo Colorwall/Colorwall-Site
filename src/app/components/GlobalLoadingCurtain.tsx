@@ -6,36 +6,19 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@/app/contexts/ThemeContext";
 import { cn } from "@/lib/utils";
 
-type TransitionPhase = "idle" | "initial" | "navigating" | "opening";
+type TransitionPhase = "idle" | "navigating" | "opening";
 
-// global editorial slit curtain transition handling initial site load and cross route switching
+// global editorial slit curtain transition handling cross route switching without blocking initial page load
 export function GlobalLoadingCurtain() {
   const { theme } = useTheme();
   const pathname = usePathname();
   const isDark = theme === "dark";
 
-  const [phase, setPhase] = useState<TransitionPhase>("initial");
+  const [phase, setPhase] = useState<TransitionPhase>("idle");
   const previousPathnameRef = useRef<string>(pathname);
   const safetyTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // 1. handle initial mount curtain opening
-  useEffect(() => {
-    // wait a beat for initial dom hydration, then trigger curtain slide
-    const t1 = setTimeout(() => {
-      setPhase("opening");
-    }, 450);
-
-    const t2 = setTimeout(() => {
-      setPhase("idle");
-    }, 1750);
-
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, []);
-
-  // 2. handle pathname change (when nextjs route transition completes)
+  // 1. handle pathname change (when nextjs route transition completes)
   useEffect(() => {
     if (previousPathnameRef.current !== pathname) {
       previousPathnameRef.current = pathname;
