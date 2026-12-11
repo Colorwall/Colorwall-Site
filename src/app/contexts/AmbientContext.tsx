@@ -9,9 +9,9 @@ type AmbientTrack = {
 };
 
 const AMBIENT_TRACKS: AmbientTrack[] = [
-    { id: "default", label: "Default", src: "/audio/default.mp3" },
+    // { id: "default", label: "Default", src: "/audio/default.mp3" },
     { id: "ambient2afterwescroll", label: "Ambient? Maybe", src: "/audio/ambient2afterwescroll.mp3" },
-    { id: "atmosphere", label: "Atmosphere", src: "/audio/atmosphere.mp3" },
+    // { id: "atmosphere", label: "Atmosphere", src: "/audio/atmosphere.mp3" },
     { id: "ambient1startonsite", label: "Ambient Skies", src: "/audio/ambient1startonsite.mp3" },
     { id: "hue-sparkles", label: "Hue Sparkles", src: "/audio/hueSparkles.mp3" },
     { id: "humm-birb", label: "Birb", src: "/audio/beforethebirb.mp3" },
@@ -44,7 +44,7 @@ export function AmbientProvider({ children }: { children: ReactNode }) {
         if (hasInitializedTrack.current) return null;
         hasInitializedTrack.current = true;
 
-        const randomPoolIds = ["humm-birb" ,"ambient1startonsite", "ambient2afterwescroll", "default", "atmosphere", "hue-sparkles", "spacetype-track"];
+        const randomPoolIds = ["humm-birb" ,"ambient1startonsite", "ambient2afterwescroll", "hue-sparkles", "spacetype-track"];
         const randomId = randomPoolIds[Math.floor(Math.random() * randomPoolIds.length)];
         const track = AMBIENT_TRACKS.find(t => t.id === randomId) || AMBIENT_TRACKS[0];
         
