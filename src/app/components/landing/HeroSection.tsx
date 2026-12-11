@@ -21,7 +21,7 @@ type HeroVideo = {
 const HERO_VIDEOS: HeroVideo[] = [
     { src: "/videos/Windmills_Battlefield_1_Dawn_of_War_Live_Wallpaper.webm", type: "video/webm", poster: "/videos/posters/Windmills_Battlefield_1_Dawn_of_War_Live_Wallpaper.webp" },
     { src: "/videos/13861364_3840_2160_30fps.webm", type: "video/webm", poster: "/videos/posters/13861364_3840_2160_30fps.webp" },
-    { src: "/videos/lifeandeath.webm", type: "video/webm", poster: "/videos/posters/lifeandeath.webp" },
+    // { src: "/videos/lifeandeath.webm", type: "video/webm", poster: "/videos/posters/lifeandeath.webp" },
     { src: "/videos/Arylin_Forest_Live_Wallpaper.webm", type: "video/webm", poster: "/videos/posters/Arylin_Forest_Live_Wallpaper.webp" },
     { src: "/videos/Sacred_Tree_Falling_Leaves_Live_Wallpaper.webm", type: "video/webm", poster: "/videos/posters/Sacred_Tree_Falling_Leaves_Live_Wallpaper.webp" },
     { src: "/videos/laxenta.webm", type: "video/webm", poster: "/videos/posters/laxenta.webp" },
@@ -30,6 +30,9 @@ const HERO_VIDEOS: HeroVideo[] = [
     { src: "/videos/Ajitani_Hifumi_Train_Ride_Blue_Archive_Live_Wallpaper.webm", type: "video/webm", poster: "/videos/posters/Ajitani_Hifumi_Train_Ride_Blue_Archive_Live_Wallpaper.webp" },
     { src: "/videos/Anime_Angel_Girl_and_Astronaut_in_Space_Live_Wallpaper.webm", type: "video/webm", poster: "/videos/posters/Anime_Angel_Girl_and_Astronaut_in_Space_Live_Wallpaper.webp" },
     { src: "/videos/initialstwo.webm", type: "video/webm", poster: "/videos/posters/initialstwo.webp" },
+    { src: "/videos/Star_Yume__Wallhack_.webm", type: "video/webm", poster: "/videos/posters/Star_Yume__Wallhack_.webp" },
+    { src: "/videos/Autumn_In_The_City_Pixel_Live_Wallpaper.webm", type: "video/webm", poster: "/videos/posters/Autumn_In_The_City_Pixel_Live_Wallpaper.webp" },
+    { src: "/videos/Plana_Among_Blue_Hydrangeas.webm", type: "video/webm", poster: "/videos/posters/Plana_Among_Blue_Hydrangeas.webp" },
 ];
 
 const HeroBackground = React.memo(() => (

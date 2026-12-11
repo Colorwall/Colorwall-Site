@@ -87,8 +87,8 @@ export const FLUID_SLIDES: FluidSlide[] = [
     title: "Modern Widgets",
     description:
       "Pin HTML/JS powered widgets directly to your workspace. Clean, fast, and fully customizable data at a glance.",
-    video: "/videos/laxenta.webm",
-    poster: "/videos/posters/laxenta.webp",
+    video: "/videos/Autumn_In_The_City_Pixel_Live_Wallpaper.webm",
+    poster: "/videos/posters/Autumn_In_The_City_Pixel_Live_Wallpaper.webp",
   },
   {
     id: "velocity",
