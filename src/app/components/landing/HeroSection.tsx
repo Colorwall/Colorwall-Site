@@ -311,7 +311,7 @@ export const HeroSection = () => {
                 {/* center: editorial story block */}
                 <div className="lg:col-span-5 flex flex-col justify-center text-left">
                     <p className="text-white/80 text-xs sm:text-sm leading-relaxed font-outfit max-w-lg">
-                        ColorWall is a Desktop customization engine for Windows-10/11 with directx11 decoding for both scenes and wallpapers(inbuilt HVEC), offline support, Marketplace(200k+ Wallpapers and Scenes), Studio, Api, Widgets and so much more out of the box. Could be said it's a Cool - because we made it, better & performant alternative to Lively Wallpaper & WallpaperEngine, or anything, read specs below!
+                        ColorWall is a Desktop customization engine for Windows-10/11 with directx11 decoding for both scenes and wallpapers(inbuilt HEVC), offline support, Marketplace(200k+ Wallpapers and Scenes), Studio, Api, Widgets and so much more out of the box. Could be said it's a Cool - because we made it, better & performant alternative to Lively Wallpaper & WallpaperEngine, or anything, read specs below!
                     </p>
                     {/* quick experience launchers */}
                     <div className="flex items-center gap-3 mt-3">
