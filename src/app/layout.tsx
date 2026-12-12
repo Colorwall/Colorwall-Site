@@ -11,7 +11,6 @@ import { GlobalAmbientPlayer } from "@/app/components/GlobalAmbientPlayer";
 import { AmbientProvider } from "@/app/contexts/AmbientContext";
 import { AtmosphericSky } from "@/app/components/landing/updated/AtmosphericSky";
 import { GlobalLoadingCurtain } from "@/app/components/GlobalLoadingCurtain";
-import { SessionRecorder } from "@/app/components/SessionRecorder";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -286,7 +285,6 @@ export default function RootLayout({
       >
         <ThemeProvider>
           <AuthProvider>
-          <SessionRecorder />
           <GlobalLoadingCurtain />
           <AmbientProvider>
             {/* page wide global atmospheric sky background with stars, celestial bodies, and floating clouds */}
