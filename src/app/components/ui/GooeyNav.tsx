@@ -141,10 +141,16 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
   };
   useEffect(() => {
     if (!navRef.current || !containerRef.current) return;
-    const activeLi = navRef.current.querySelectorAll('li')[activeIndex] as HTMLElement;
+    const activeLi = activeIndex >= 0 ? (navRef.current.querySelectorAll('li')[activeIndex] as HTMLElement) : undefined;
     if (activeLi) {
+      if (filterRef.current) filterRef.current.style.opacity = '1';
+      if (textRef.current) textRef.current.style.opacity = '1';
       updateEffectPosition(activeLi);
       textRef.current?.classList.add('active');
+    } else {
+      if (filterRef.current) filterRef.current.style.opacity = '0';
+      if (textRef.current) textRef.current.style.opacity = '0';
+      textRef.current?.classList.remove('active');
     }
     const resizeObserver = new ResizeObserver(() => {
       const currentActiveLi = navRef.current?.querySelectorAll('li')[activeIndex] as HTMLElement;

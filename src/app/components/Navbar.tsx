@@ -322,7 +322,7 @@ export const Navbar = () => {
                     <div className="hidden md:flex items-center justify-center flex-1 gap-1 lg:gap-2">
                         <GooeyNav
                             items={NAV_LINKS.map((l) => ({ label: l.name, href: l.href, icon: l.icon }))}
-                            initialActiveIndex={Math.max(0, activeGooeyIndex)}
+                            initialActiveIndex={activeGooeyIndex}
                             particleCount={12}
                             particleDistances={[60, 10]}
                             particleR={80}
