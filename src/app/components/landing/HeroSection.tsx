@@ -20,6 +20,7 @@ type HeroVideo = {
 
 // hero background video rotation with verified webm files (initals.webm is kept exclusive to fluid gallery)
 const HERO_VIDEOS: HeroVideo[] = [
+    { src: "/videos/Plana_Among_Blue_Hydrangeas.webm", type: "video/webm", poster: "/videos/posters/Plana_Among_Blue_Hydrangeas.webp" },
     { src: "/videos/Windmills_Battlefield_1_Dawn_of_War_Live_Wallpaper.webm", type: "video/webm", poster: "/videos/posters/Windmills_Battlefield_1_Dawn_of_War_Live_Wallpaper.webp" },
     { src: "/videos/13861364_3840_2160_30fps.webm", type: "video/webm", poster: "/videos/posters/13861364_3840_2160_30fps.webp" },
     // { src: "/videos/lifeandeath.webm", type: "video/webm", poster: "/videos/posters/lifeandeath.webp" },
@@ -33,7 +34,6 @@ const HERO_VIDEOS: HeroVideo[] = [
     { src: "/videos/initialstwo.webm", type: "video/webm", poster: "/videos/posters/initialstwo.webp" },
     { src: "/videos/Star_Yume__Wallhack_.webm", type: "video/webm", poster: "/videos/posters/Star_Yume__Wallhack_.webp" },
     { src: "/videos/Autumn_In_The_City_Pixel_Live_Wallpaper.webm", type: "video/webm", poster: "/videos/posters/Autumn_In_The_City_Pixel_Live_Wallpaper.webp" },
-    { src: "/videos/Plana_Among_Blue_Hydrangeas.webm", type: "video/webm", poster: "/videos/posters/Plana_Among_Blue_Hydrangeas.webp" },
 ];
 
 const HeroBackground = React.memo(() => (
