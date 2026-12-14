@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { RustIcon, TauriIcon } from "@/app/components/icons/TechIcons";
 import { AmbientPlayer } from "./AmbientPlayer";
 import { HeroInteractive } from "./HeroInteractive";
@@ -314,30 +315,38 @@ export const HeroSection = () => {
                         ColorWall is a Desktop customization engine for Windows-10/11 with directx11 decoding for both scenes and wallpapers(inbuilt HEVC), offline support, Marketplace(200k+ Wallpapers and Scenes), Studio, Api, Widgets and so much more out of the box. Could be said it's a Cool - because we made it, better & performant alternative to Lively Wallpaper & WallpaperEngine, or anything, read specs below!
                     </p>
                     {/* quick experience launchers */}
-                    <div className="flex items-center gap-3 mt-3">
+                    <div className="flex flex-wrap items-center gap-2 mt-3.5">
                         <button
                             type="button"
                             onClick={handleLaunchCinematic}
-                            className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-mono font-medium text-cyan-300 hover:text-cyan-200 transition-colors uppercase tracking-wider cursor-pointer"
+                            className="group inline-flex items-center gap-1.5 px-3.5 py-2 border-white/20 hover:border-white/40 text-[11px] font-mono font-medium text-white transition-all uppercase tracking-wider cursor-pointer"
                         >
                             <span>Cinematic Mode</span>
-                            <span className="text-sm">→</span>
+                            <span className="text-xs transition-transform group-hover:translate-x-0.5">→</span>
                         </button>
-                        <span className="text-white/30 text-xs">·</span>
                         <button
                             type="button"
                             onClick={handleLaunchGallery}
-                            className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-mono font-medium text-white/70 hover:text-white transition-colors uppercase tracking-wider cursor-pointer"
+                            className="group inline-flex items-center gap-1.5 px-3.5 py-2 hover:border-white/40 text-[11px] font-mono font-medium text-white transition-all uppercase tracking-wider cursor-pointer"
                         >
                             <span>3D Scene</span>
-                            <span className="text-sm">→</span>
+                            <span className="text-xs transition-transform group-hover:translate-x-0.5">→</span>
                         </button>
                     </div>
                 </div>
 
                 {/* right: interactive buttons & scroll indicator */}
-                <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-4">
+                <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-3">
                     <HeroInteractive />
+
+                    <Link
+                        href="/creators"
+                        className="group inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl font-semibold text-xs sm:text-sm tracking-wide transition-all duration-300 hover:-translate-y-0.5 border border-white/20 text-white bg-black/30 hover:border-white/40 hover:bg-white/10"
+                    >
+                        <span className="font-mono text-xs sm:text-sm">@</span>
+                        <span>Reserve Handle</span>
+                        <span className="text-xs transition-transform group-hover:translate-x-0.5">→</span>
+                    </Link>
 
                     <div className="hidden lg:flex items-center gap-2 text-[10px] sm:text-[11px] font-mono font-semibold tracking-[0.2em] uppercase text-white/60 mt-1">
                         <span>SCROLL TO EXPLORE</span>
