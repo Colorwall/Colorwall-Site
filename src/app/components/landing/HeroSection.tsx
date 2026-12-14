@@ -259,7 +259,7 @@ export const HeroSection = () => {
             </div>
 
             {/* main lower-quadrant typography headline */}
-            <div className="relative z-10 w-full max-w-7xl my-auto pt-16 sm:pt-20 pb-8">
+            <div className="relative z-10 w-full max-w-6xl my-auto pt-16 sm:pt-20 pb-8">
                 {/* category tag / engine eyebrow */}
                 {/* <div className="flex items-center gap-2 mb-4">
                     <span className="inline-block w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
@@ -273,7 +273,7 @@ export const HeroSection = () => {
                     className="text-white text-left font-outfit uppercase tracking-[-0.04em] leading-[0.94] drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]"
                     style={{
                         fontWeight: 300,
-                        fontSize: "clamp(2.75rem, 7.2vw, 6.75rem)",
+                        fontSize: "clamp(2.4rem, 6.2vw, 5.75rem)",
                     }}
                 >
                     THE DESKTOP CUSTOMIZATION
