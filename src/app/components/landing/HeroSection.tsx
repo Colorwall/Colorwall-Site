@@ -336,17 +336,8 @@ export const HeroSection = () => {
                 </div>
 
                 {/* right: interactive buttons & scroll indicator */}
-                <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-3">
+                <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-4">
                     <HeroInteractive />
-
-                    <Link
-                        href="/creators"
-                        className="group inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl font-semibold text-xs sm:text-sm tracking-wide transition-all duration-300 hover:-translate-y-0.5 border border-white/20 text-white bg-black/30 hover:border-white/40 hover:bg-white/10"
-                    >
-                        <span className="font-mono text-xs sm:text-sm">@</span>
-                        <span>Reserve Handle</span>
-                        {/* <span className="text-xs transition-transform group-hover:translate-x-0.5">→</span> */}
-                    </Link>
 
                     <div className="hidden lg:flex items-center gap-2 text-[10px] sm:text-[11px] font-mono font-semibold tracking-[0.2em] uppercase text-white/60 mt-1">
                         <span>SCROLL TO EXPLORE</span>

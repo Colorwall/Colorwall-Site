@@ -81,6 +81,13 @@ export function HeroInteractive() {
                     )}
                     Patreon
                 </a>
+                <Link
+                    href="/creators"
+                    className="group relative flex sm:inline-flex justify-center items-center gap-1.5 px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl font-semibold text-xs sm:text-sm tracking-wide transition-all duration-300 hover:-translate-y-0.5 border border-white/20 text-white bg-black/30 hover:border-white/40 hover:bg-white/10"
+                >
+                    <span className="font-mono text-xs sm:text-sm">@</span>
+                    <span>Reserve Handle</span>
+                </Link>
             </div>
             <p className="text-white/50 text-[10px] sm:text-[11px] font-medium tracking-wide">
                 Completely free to use, supported by the community.
